@@ -171,12 +171,13 @@ test_that("the script block's server and methods run for a subclass", {
 # A session that records the custom messages a block sends.
 recording_session <- function() {
   session <- shiny::MockShinySession$new()
-  sent <- list()
+  sent <- new.env()
+  sent$msgs <- list()
   unlockBinding("sendCustomMessage", session)
   session$sendCustomMessage <- function(type, message) {
-    sent[[length(sent) + 1L]] <<- list(type = type, message = message)
+    sent$msgs[[length(sent$msgs) + 1L]] <- list(type = type, message = message)
   }
-  list(session = session, sent = function() sent)
+  list(session = session, sent = function() sent$msgs)
 }
 
 test_that("starters replace the built-in list and are checked", {
