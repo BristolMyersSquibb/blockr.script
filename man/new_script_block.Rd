@@ -72,8 +72,8 @@ the exported code reads like a script someone wrote by hand.
 \section{Controls}{
 
 A top-level assignment whose right-hand side is a \strong{plain value} becomes a
-control on the block, meaning a literal, a \code{c()} of literals, or a call to
-\code{factor()} or \code{as.Date()}. Everything else is code.
+control on the block, meaning a literal, a call to \code{c()}, \code{factor()} or
+\code{as.Date()}. Everything else is code.
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{.vars <- intersect(c("AGE", "SEX", "TRT"), names(data))  # private, no control
 
@@ -81,6 +81,7 @@ vars <- factor(.vars, levels = .vars)                # a multi-select
 species <- factor("setosa", levels(data$Species))    # a dropdown
 n <- 10                                              # a number box
 desc <- TRUE                                         # a checkbox
+total <- c(nrow(data) > 100)                         # a checkbox, computed
 
 data |>
   dplyr::filter(Species \%in\% species) |>
@@ -93,6 +94,12 @@ write \code{sort(unique(data$col))} as the levels. \code{unique()} alone follows
 order of the rows, and the control is drawn again whenever that changes.
 A pick whose level is no longer in the data is not used: the control goes
 back to the value the script wrote.
+
+\code{c()} around anything else gives a control whose default is computed from
+the data, and whose kind follows from the value: a single \code{TRUE}/\code{FALSE}
+is a checkbox, a single number a number box. Such a \code{c()} has to give one
+value; a choice list drawn from the data is written with \code{factor()}. The
+default follows the data until the user changes the control.
 
 A name starting with a dot is never a control. A name the script assigns
 again is not one either, since only the last assignment could be.

@@ -1,5 +1,10 @@
 # blockr.script 0.0.0.9000
 
+- A control's default can be computed from earlier lines, as in blockr.viz:
+  `c()` around any expression declares a control, and the kind follows from
+  the value (`include_total <- c(.has_total)` is a checkbox). A computed
+  `c()` must give one value; a choice list drawn from the data is still
+  written with `factor()` (#3).
 - A control takes `label_off` in its `#|` annotation: the text of the `+`
   chip the sentence offers while the control is off (a checkbox set to
   `FALSE`, or an empty value), in the chip's text, tooltip and ARIA label.

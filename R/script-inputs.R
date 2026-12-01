@@ -24,7 +24,8 @@ NULL
 #' Kept short on purpose. Every addition widens what silently becomes a
 #' control. `factor()` is the important one: its levels are the choice list,
 #' which is how a select is written without any blockr vocabulary. `c()`
-#' counts only when every element is a literal, see `cb_is_value_rhs()`.
+#' is the explicit wrapper for any other value, computed or not, see
+#' `cb_is_value_rhs()`.
 #'
 #' @noRd
 CB_VALUE_CALLS <- c("c", "factor", "as.Date")
@@ -115,9 +116,13 @@ cb_is_literal <- function(x) {
 #' a literal, so it stays code. A line then never becomes a widget by
 #' surprise; the reverse mistake only costs an explicit edit.
 #'
-#' `c()` is a value only when every element is a literal. `c(min(x), max(x))`
-#' computes something, and `c(data$id)` would ship a whole column to the
-#' browser as a choice list.
+#' `c()` is a value whatever its elements, as in blockr.viz. Wrapping a
+#' computation in `c()` is how a script says it is a control whose default
+#' comes from the data: `show_total <- c(.has_total)`. The kind follows from
+#' the value. A computed `c()` must give one value, though: `c(data$id)`
+#' would otherwise ship a whole column to the browser as a choice list. That
+#' is checked when the declaration is evaluated, see `cb_specs()`; a choice
+#' list drawn from the data is written with `factor()`.
 #'
 #' @param rhs The right-hand side expression.
 #' @noRd
@@ -133,10 +138,22 @@ cb_is_value_rhs <- function(rhs) {
     return(FALSE)
   }
   if (identical(nm, "c")) {
-    args <- as.list(rhs)[-1L]
-    return(length(args) > 0L && all(vapply(args, cb_is_literal, logical(1L))))
+    return(length(rhs) > 1L)
   }
   TRUE
+}
+
+
+#' Is this right-hand side a `c()` that computes its value?
+#'
+#' `c()` with at least one element that is not a literal. Its value is only
+#' known once it is evaluated, and it has to be a single value.
+#'
+#' @param rhs The right-hand side expression.
+#' @noRd
+cb_is_computed_c <- function(rhs) {
+  is.call(rhs) && identical(cb_call_name(rhs[[1L]]), "c") &&
+    !all(vapply(as.list(rhs)[-1L], cb_is_literal, logical(1L)))
 }
 
 
@@ -489,7 +506,13 @@ cb_specs <- function(parsed, inputs = list(), values = list()) {
       next
     }
 
-    w <- cb_widget_for(value)
+    w <- if (cb_is_computed_c(st$expr[[3L]]) && length(value) > 1L) {
+      # A column in c() would become a multi-select over every row.
+      list(error = paste("a computed c() gives one value;",
+                         "use factor() for a choice list"))
+    } else {
+      cb_widget_for(value)
+    }
     if (!is.null(w$error)) {
       specs[[length(specs) + 1L]] <- list(
         name = st$name, line = st$line, kind = NA_character_,
@@ -895,6 +918,11 @@ cb_kind_syntactic <- function(rhs) {
       # `c(5)` is the number 5.
       if (identical(nm, "c") && length(rhs) == 2L) {
         return(cb_kind_syntactic(rhs[[2L]]))
+      }
+      # A computed c() is a control, but its kind is only known once it is
+      # evaluated.
+      if (identical(nm, "c") && cb_is_computed_c(rhs)) {
+        return(NULL)
       }
       return(switch(nm,
         factor = "select",

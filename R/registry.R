@@ -34,8 +34,9 @@ register_script_blocks <- function() {
       "levels from the data where that is what you mean, e.g.",
       "`site <- factor(\"Basel\", sort(unique(data$site)))`, sorted so the",
       "choices do not follow the row order. A literal is always the VALUE,",
-      "never the choice list. c() is a control only when all its elements are",
-      "literals.",
+      "never the choice list. Wrap a computed default in c() to make it a",
+      "control, e.g. `show_total <- c(nrow(data) > 100)`; it must give ONE",
+      "value (use factor() for a choice list).",
       "\n\nThe code reads a control as its current value, written in as a",
       "literal. A factor control is a STRING there (a character vector for a",
       "multi-select), not a factor, so do not call levels() on it. Every read",
@@ -63,7 +64,7 @@ register_script_blocks <- function() {
             "A string of R code. The first input is `data`; every input is",
             "also read by its link name, or as `.arg1`, `.arg2` when the",
             "link has none. Top-level assignments of plain values (literals,",
-            "c() of literals, factor(), as.Date()) become UI controls; every",
+            "c(), factor(), as.Date()) become UI controls; every",
             "other statement is code."
           ),
           example = paste(
