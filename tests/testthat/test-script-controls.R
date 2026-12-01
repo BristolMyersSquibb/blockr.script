@@ -49,17 +49,74 @@ test_that("as.POSIXct() is code, not a control", {
   expect_length(cb_syntactic_marks("t <- as.POSIXct(\"2026-01-01\")\nt"), 0L)
 })
 
-test_that("c() is a control only when every element is a literal", {
+test_that("c() is a control whatever its elements", {
   expect_true(is_input_line("keep <- c(\"a\", \"b\")"))
   expect_true(is_input_line("lim <- c(1, -2)"))
   expect_true(is_input_line("lim <- c(lo = 1, hi = 2)"))
-  expect_false(is_input_line("rng <- c(min(data$x), max(data$x))"))
-  expect_false(is_input_line("ids <- c(data$id)"))
-  expect_false(is_input_line("both <- c(a, \"b\")"))
+  expect_true(is_input_line("rng <- c(min(data$x), max(data$x))"))
+  expect_true(is_input_line("ids <- c(data$id)"))
+  expect_true(is_input_line("both <- c(a, \"b\")"))
+  # the wrapper is what makes it one
+  expect_false(is_input_line("n <- 6L * 2"))
+  expect_false(is_input_line("x <- c()"))
 
   # c() of one literal is that literal
   expect_identical(spec_of("n <- c(5)")$kind, "number")
   expect_identical(cb_syntactic_marks("n <- c(5)\nn")[[1L]]$kind, "number")
+})
+
+test_that("a computed c() takes its kind from its value", {
+  script <- paste(
+    ".show <- nrow(data) > 100",
+    "include_total <- c(.show)  #| label = \"Show total\"",
+    "min_n <- c(max(data$Sepal.Length))",
+    "first <- c(names(data)[[1L]])",
+    "day <- c(as.Date(\"2026-01-01\") + nrow(data))",
+    "data",
+    sep = "\n"
+  )
+  specs <- specs_of(script)
+  expect_identical(vapply(specs, `[[`, "", "kind"),
+                   c("flag", "number", "text", "date"))
+  expect_identical(specs[[1L]]$default, TRUE)
+  expect_identical(specs[[1L]]$label, "Show total")
+  expect_identical(specs[[2L]]$default, 7.9)
+  expect_identical(specs[[3L]]$default, "Sepal.Length")
+
+  # the default follows the data
+  expect_identical(specs_of(script, data = head(iris))[[1L]]$default, FALSE)
+
+  # a saved value wins over the default
+  expect_identical(cb_value(specs[[1L]]), TRUE)
+  expect_identical(cb_value(specs[[1L]], list(include_total = FALSE)), FALSE)
+  expect_identical(cb_value(specs[[2L]], list(min_n = 3)), 3)
+})
+
+test_that("a computed c() of more than one value is not a control", {
+  s <- spec_of("ids <- c(data$Species)")
+  expect_true(is.na(s$kind))
+  expect_match(s$error, "use factor\\(\\)")
+  s <- spec_of("rng <- c(min(data$Sepal.Length), max(data$Sepal.Length))")
+  expect_match(s$error, "one value")
+
+  # a literal c() is still a multi-select over its own values
+  s <- spec_of("keep <- c(\"a\", \"b\")")
+  expect_identical(s$kind, "select")
+  expect_true(s$multiple)
+
+  # and a factor keeps working inside c()
+  expect_identical(
+    spec_of("sp <- c(factor(\"setosa\", levels(data$Species)))")$kind,
+    "select"
+  )
+})
+
+test_that("a computed c() gets its glyph only once evaluated", {
+  expect_length(cb_syntactic_marks("x <- c(.a, .b)\nx"), 0L)
+  expect_length(cb_syntactic_marks("x <- c(nrow(data) > 1)\nx"), 0L)
+  expect_identical(
+    cb_syntactic_marks("x <- c(\"a\", \"b\")\nx")[[1L]]$kind, "select"
+  )
 })
 
 test_that("a date control holds exactly one date", {
