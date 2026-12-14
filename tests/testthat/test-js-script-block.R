@@ -15,7 +15,7 @@ test_that("a control that reads the data stays code until it has a value", {
   expect_identical(
     res$expr,
     quote({
-      species <- factor("setosa", levels(a$Species))
+      species <- as.character(factor("setosa", levels(a$Species)))
       head(subset(a, Species == species), 3)
     })
   )
@@ -65,4 +65,18 @@ test_that("the request view gives controls, sentence and footer", {
     args = list(script = "flag <- TRUE\ndata")
   )
   expect_identical(v$controls[[1L]]$kind, "flag")
+})
+
+test_that("a select that stays code reads as a string", {
+  script <- paste(
+    ".params <- names(data)[1:4]",
+    "params <- factor(.params[1:2], levels = .params)",
+    "class(params)",
+    sep = "\n"
+  )
+  res <- blockr.core::evaluate_block(
+    script_block, list(script = script), list(... = list("a")),
+    list(a = datasets::iris)
+  )
+  expect_identical(res$result, "character")
 })

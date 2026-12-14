@@ -58,6 +58,7 @@ interpolate.script_call <- function(x, inputs) {
     unique(c("data", names(slots)))
   )
   specs <- cb_given_specs(cb_specs(parsed, blank, x$values), x$values)
+  parsed <- script_picks_as_strings(parsed, specs)
   expr <- cb_expr(parsed, specs, x$values, data_name = slots)
   if (is.null(expr)) {
     return(quote(NULL))
@@ -67,6 +68,36 @@ interpolate.script_call <- function(x, inputs) {
     bquote,
     list(expr, stats::setNames(lapply(ids, as.name), ids), splice = TRUE)
   )
+}
+
+#' A select that stays code reads as its pick
+#'
+#' A control whose declaration reads the data, such as
+#' `p <- factor(.params[1:3], levels = .params)`, stays in the code until the
+#' state holds its value. The script reads a select's pick as a string (a
+#' character vector for a multi-select), never as a factor, as it does once
+#' the value is written in. So such a declaration is wrapped in
+#' `as.character()`.
+#'
+#' @param parsed From `cb_parse()`.
+#' @param specs The specs `cb_expr()` gets.
+#' @return `parsed`, with those declarations wrapped.
+#' @noRd
+script_picks_as_strings <- function(parsed, specs) {
+  live <- vapply(Filter(cb_spec_ok, specs), `[[`, character(1L), "name")
+  demoted <- cb_demoted(parsed)
+  for (i in seq_along(parsed$stmts)) {
+    st <- parsed$stmts[[i]]
+    if (!st$input || demoted[[i]] || st$name %in% live) {
+      next
+    }
+    rhs <- st$expr[[3L]]
+    if (is.call(rhs) &&
+          isTRUE(cb_call_name(rhs[[1L]]) %in% c("factor", "as.factor"))) {
+      parsed$stmts[[i]]$expr[[3L]] <- call("as.character", rhs)
+    }
+  }
+  parsed
 }
 
 #' @export
