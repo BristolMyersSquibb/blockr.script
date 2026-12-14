@@ -101,7 +101,12 @@ export default {
     run.type = "button";
     run.textContent = "Run";
     run.title = "Run (⌘/Ctrl + Enter)";
-    actions.append(run);
+    const start = /** @type {HTMLButtonElement} */ (h("button", "blockr-script-tool blockr-script-start"));
+    start.type = "button";
+    start.textContent = "Start from";
+    start.title = "Replaces the script. Undo brings it back.";
+    start.setAttribute("aria-haspopup", "menu");
+    actions.append(start, run);
     footer.append(status, actions);
     frame.append(editorHost, footer);
     const block = h("div", "blockr-script-block");
@@ -140,6 +145,41 @@ export default {
       void script.commit(text);
     };
     run.addEventListener("click", () => submitScript(editor.getValue()));
+
+    // "Start from": the scripts of the class's request `starters`. A pick
+    // replaces the script and runs it, as one edit that undo takes back.
+    /** @type {any} */
+    let startMenu = null;
+    start.addEventListener("click", () => {
+      if (startMenu) {
+        startMenu.close();
+        startMenu = null;
+        return;
+      }
+      void host.request("starters", {}).then((raw) => {
+        const list = arr(unbox(raw));
+        // The menu shows an option's value, then its label: each starter is
+        // named by its label and hint.
+        const names = list.map((/** @type {any} */ s) => (s.hint ? `${s.label} \u00b7 ${s.hint}` : String(s.label)));
+        startMenu = Blockr.Select.menu(start, {
+          mode: "single",
+          title: "Start from",
+          searchPlaceholder: "Filter",
+          options: names.map((/** @type {string} */ n) => ({ value: n, label: "" })),
+          selected: null,
+          onChange: (/** @type {string} */ v) => {
+            const pick = list[names.indexOf(v)];
+            if (!pick) return;
+            const text = arr(pick.script).join("\n");
+            editor.setValue(text);
+            submitScript(text);
+          },
+          onClose: () => {
+            startMenu = null;
+          },
+        });
+      });
+    });
 
     const trayHandle = Blockr.gearTray(tray, gear, { label: "Script" });
     // CodeMirror measures wrong while hidden.
@@ -340,6 +380,7 @@ export default {
     });
 
     return () => {
+      startMenu?.close();
       view.release();
       clearControls();
       script.release();

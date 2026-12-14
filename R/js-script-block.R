@@ -242,7 +242,11 @@ script_block <- blockr.core::new_block_class(
     x
   },
   ui = blockr.core::js_module("js/script-block.js"),
-  requests = list(view = script_view),
+  requests = list(
+    view = script_view,
+    # The scripts "Start from" offers, as list(label, hint, script).
+    starters = function() sb_starters()
+  ),
   output = script_output
 )
 
