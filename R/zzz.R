@@ -1,5 +1,8 @@
+#' @export
+._BLOCKR_MODULES_ <- new.env(parent = emptyenv())
+
 .onLoad <- function(libname, pkgname) {
-  register_script_blocks()
+  ._BLOCKR_MODULES_$blocks <- blockr.core::read_blocks_yml(pkgname)
   register_knit_print()
   invisible(NULL)
 }

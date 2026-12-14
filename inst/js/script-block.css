@@ -1,0 +1,7 @@
+@import "./legacy-ui.css";
+@import "./script-block-shiny.css";
+
+/* The editor's text is the script until it is run. */
+.blockr-script-footer--dirty .blockr-script-btn--run {
+  font-weight: 600;
+}

@@ -509,11 +509,11 @@ import { search, searchKeymap } from "@codemirror/search";
   };
 
   // ---- Blockr.Script.create: the editor without Shiny --------------------------
-  // For a block on the JS block protocol (code-editor-block.js), which owns what
-  // happens to the text: the editor reports edits and Mod-Enter, the block
-  // decides. Same language, indentation and completion; no merge view and no
-  // input marks. Its host carries `blockr-script--block`, which the binding
-  // below leaves alone.
+  // For a block on the JS block protocol (code-editor-block.js, and the script
+  // block on js-state blockr), which owns what happens to the text: the editor
+  // reports edits and Mod-Enter, the block decides. Same language, indentation,
+  // completion, input marks and warnings; no merge view. Its host carries
+  // `blockr-script--block`, which the binding below leaves alone.
   const createEditor = (parent, opts = {}) => {
     const host = { _cmCompletions: [] };
     let selfWrite = false;
@@ -532,6 +532,11 @@ import { search, searchKeymap } from "@codemirror/search";
           syntaxHighlighting(defaultHighlightStyle),
           StreamLanguage.define(r),
           autocompletion({ override: [makeRSource(host)], activateOnTyping: true }),
+          inputMarks,
+          inputDecorations,
+          inputGutter,
+          warnMarks,
+          warnDecorations,
           search({ top: true }),
           keymap.of([
             { key: "Mod-Enter", run: () => { if (opts.onRun) opts.onRun(view.state.doc.toString()); return true; } },
@@ -557,6 +562,9 @@ import { search, searchKeymap } from "@codemirror/search";
         selfWrite = false;
       },
       setCompletions: (cols) => { host._cmCompletions = Array.isArray(cols) ? cols : []; },
+      setMarks: (marks) => view.dispatch({ effects: setInputMarks.of(Array.isArray(marks) ? marks : []) }),
+      setWarnings: (marks) => view.dispatch({ effects: setWarnMarks.of(Array.isArray(marks) ? marks : []) }),
+      focus: () => view.focus(),
       refresh: () => view.requestMeasure(),
       destroy: () => view.destroy()
     };

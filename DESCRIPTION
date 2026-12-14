@@ -25,13 +25,14 @@ Depends:
     R (>= 4.1.0)
 Encoding: UTF-8
 Language: en-US
-Roxygen: list(markdown = TRUE)
+Roxygen: list(markdown = TRUE, roclets = c("collate", "namespace", "rd",
+    "blockr.core::block_registration_roclet"))
 Config/testthat/edition: 3
 Remotes:
-    BristolMyersSquibb/blockr.core,
-    BristolMyersSquibb/blockr.ui
+    BristolMyersSquibb/blockr.core@js-state,
+    BristolMyersSquibb/blockr.ui@js-state
 Imports:
-    blockr.core (>= 0.1.4),
+    blockr.core (>= 0.2.0),
     blockr.ui,
     evaluate,
     htmltools,
@@ -52,3 +53,24 @@ Suggests:
     reactives,
     testthat (>= 3.0.0)
 Config/roxygen2/version: 8.1.0
+Collate: 
+    'aaa-memoise.R'
+    'args.R'
+    'blockr.script-package.R'
+    'code-editor.R'
+    'deps.R'
+    'dynamic-output.R'
+    'editor-help.R'
+    'fields.R'
+    'html-page.R'
+    'sentence.R'
+    'script-inputs.R'
+    'script-block.R'
+    'script-expr.R'
+    'js-script-block.R'
+    'prose-block.R'
+    'result-head.R'
+    'result-output.R'
+    'sb-select.R'
+    'starters.R'
+    'zzz.R'

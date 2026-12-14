@@ -43,7 +43,14 @@
     openEl = null;
   }
 
+  // A block on js-state blockr has no Shiny input. Its module registers a
+  // handler under the key it put in `data-sb-input` (script-block.js).
   function send(inputId, arg, value) {
+    var handlers = window.Blockr && window.Blockr.scriptSlots;
+    if (handlers && handlers[inputId]) {
+      handlers[inputId](arg, value);
+      return;
+    }
     if (!window.Shiny || !Shiny.setInputValue) return;
     Shiny.setInputValue(inputId, { arg: arg, value: value, nonce: Date.now() },
                         { priority: 'event' });
