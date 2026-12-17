@@ -107,6 +107,22 @@ test_that("a multi-select prints its values joined", {
   expect_equal(sb_title_args(specs, list(sev = character()))$sev, "")
 })
 
+test_that("a multi-select with `all` prints it while every choice is picked", {
+  specs <- specs_of(c(
+    'sev <- factor(c("MILD", "MODERATE", "SEVERE"), levels = c("MILD", "MODERATE", "SEVERE"))  #| all = "all"',
+    "data"
+  ))
+  expect_equal(sb_title_args(specs)$sev, "all")
+  expect_equal(sb_title_args(specs, list(sev = c("MILD", "SEVERE")))$sev, "MILD, SEVERE")
+  expect_equal(sb_title_args(specs, list(sev = character()))$sev, "")
+  # Without it, every value, as before.
+  plain <- specs_of(c(
+    'sev <- factor(c("MILD", "MODERATE", "SEVERE"), levels = c("MILD", "MODERATE", "SEVERE"))',
+    "data"
+  ))
+  expect_equal(sb_title_args(plain)$sev, "MILD, MODERATE, SEVERE")
+})
+
 
 # ---- a pick on a word -------------------------------------------------------
 

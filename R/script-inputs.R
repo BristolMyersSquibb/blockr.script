@@ -31,7 +31,9 @@ CB_VALUE_CALLS <- c("c", "factor", "as.Date")
 
 #' Annotation keys accepted after `#|`
 #' @noRd
-CB_ANN_KEYS <- c("label", "label_off", "min", "max", "step", "placeholder")
+# `all`: the word a multi-select prints while every choice is picked.
+CB_ANN_KEYS <- c("label", "label_off", "min", "max", "step", "placeholder",
+                 "all")
 
 #' The gutter glyph naming each widget
 #'
