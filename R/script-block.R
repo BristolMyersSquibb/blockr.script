@@ -101,6 +101,14 @@
 #' same text. Any control takes `label_off`, for the chip it gets when its
 #' value is empty.
 #'
+#' A multi-select prints its picks. `all` names the word it prints while
+#' every choice is picked, so a long list reads short:
+#'
+#' ```r
+#' visits <- factor(.v, levels = .v)  #| label = "Visits", all = "all"
+#' #| subtitle: Visits: {@visits}
+#' ```
+#'
 #' `{n}`, `{label(col)}` and `{col}` read
 #' the first input, as the data frame [sentence_data()] makes of it. The
 #' sentence sits in the row with the gear; the controls

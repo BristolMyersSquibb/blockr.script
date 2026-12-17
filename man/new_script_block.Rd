@@ -146,6 +146,13 @@ chip \verb{+ Add all patients column}. A chip's tooltip and ARIA label carry the
 same text. Any control takes \code{label_off}, for the chip it gets when its
 value is empty.
 
+A multi-select prints its picks. \code{all} names the word it prints while
+every choice is picked, so a long list reads short:
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{visits <- factor(.v, levels = .v)  #| label = "Visits", all = "all"
+#| subtitle: Visits: \{@visits\}
+}\if{html}{\out{</div>}}
+
 \code{{n}}, \code{{label(col)}} and \code{{col}} read
 the first input, as the data frame \code{\link[=sentence_data]{sentence_data()}} makes of it. The
 sentence sits in the row with the gear; the controls

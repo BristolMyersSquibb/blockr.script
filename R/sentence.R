@@ -448,6 +448,12 @@ sb_title_args <- function(specs, values = list()) {
     } else if (identical(s$kind, "select") && isTRUE(s$multiple)) {
       v <- as.character(v)
       v <- v[!is.na(v) & nzchar(v)]
+      # `#| all = "all"`: every choice picked prints that word instead of
+      # every value.
+      pool <- as.character(s$choices)
+      if (sb_has_all_word(s) && length(pool) > 1L && setequal(v, pool)) {
+        v <- as.character(s$all)[[1L]]
+      }
       if (length(v) > SB_SLOT_MAX_VALUES) {
         v <- c(v[seq_len(SB_SLOT_MAX_VALUES)], "\u2026")
       }
@@ -460,6 +466,13 @@ sb_title_args <- function(specs, values = list()) {
     vals[[s$name]] <- v
   }
   vals
+}
+
+# Whether a multi-select names the word it prints while every choice is
+# picked (`#| all =`).
+sb_has_all_word <- function(s) {
+  w <- s$all
+  is.character(w) && length(w) == 1L && !is.na(w) && nzchar(w)
 }
 
 # A slot with a list, `{@arg in a, b}`: the name, then the choices.
