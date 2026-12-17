@@ -2,6 +2,9 @@
 
 ## blockr.script 0.0.0.9000
 
+- A multi-select takes `all` in its `#|` annotation: the word its
+  `{@arg}` prints while every choice is picked (`Visits: all`), in place
+  of every value.
 - A control takes `label_off` in its `#|` annotation: the text of the
   `+` chip the sentence offers while the control is off (a checkbox set
   to `FALSE`, or an empty value), in the chip’s text, tooltip and ARIA

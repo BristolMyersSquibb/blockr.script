@@ -173,6 +173,10 @@ offered as a <code>+ label</code> chip instead.</p>
 chip <code>+ Add all patients column</code>. A chip's tooltip and ARIA label carry the
 same text. Any control takes <code>label_off</code>, for the chip it gets when its
 value is empty.</p>
+<p>A multi-select prints its picks. <code>all</code> names the word it prints while
+every choice is picked, so a long list reads short:</p>
+<p></p><div class="sourceCode r"><pre><code><span><span class="va">visits</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">.v</span>, levels <span class="op">=</span> <span class="va">.v</span><span class="op">)</span>  <span class="co">#| label = "Visits", all = "all"</span></span>
+<span><span class="co">#| subtitle: Visits: {@visits}</span></span></code></pre><p></p></div>
 <p><code>{n}</code>, <code>{label(col)}</code> and <code>{col}</code> read
 the first input, as the data frame <code><a href="sentence_data.html">sentence_data()</a></code> makes of it. The
 sentence sits in the row with the gear; the controls
